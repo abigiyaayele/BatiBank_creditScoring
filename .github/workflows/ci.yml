@@ -24,3 +24,25 @@ jobs:
       - run: uv run pytest --cov=batibank_scoring --cov-report=term-missing
       - name: The whole pipeline runs on made-up transactions
         run: make demo
+
+  docker:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+      - run: uv sync --locked --no-dev
+      - name: Train a demo scorecard
+        run: uv run --no-dev batibank sample && uv run --no-dev batibank train --data demo/training.csv --artifacts demo/models --reports demo/reports
+      - run: docker compose up --build --detach
+        env:
+          MODEL_FOLDER: ./demo/models
+      - name: The API scores the example customer
+        run: |
+          curl --fail --silent --retry 20 --retry-delay 2 --retry-all-errors http://localhost:8000/health
+          curl --fail --silent --json @examples/request.json http://localhost:8000/score | tee answer.json
+          python3 -c "import json; answer = json.load(open('answer.json')); assert answer['score'] and answer['reasons']"
+      - if: failure()
+        run: docker compose logs
