@@ -27,3 +27,32 @@ folds = 5
 search_iterations = 20
 bootstrap_samples = 1000
 seed = 42
+
+[policy]
+# These are business rules for people to set, not something the data can prove optimal: the
+# data has no loans. No customer is refused automatically; "review" goes to a person.
+min_transactions = 3
+min_limit = 1000
+max_limit = 500000
+round_to = 500
+
+# The first band whose max_risk is not exceeded applies. limit_share is a share of what the
+# customer paid in the observation window. Durations never exceed the outcome window,
+# because the scorecard says nothing about later days.
+[[policy.bands]]
+name = "A"
+max_risk = 0.05
+limit_share = 0.5
+days = 30
+
+[[policy.bands]]
+name = "B"
+max_risk = 0.15
+limit_share = 0.3
+days = 30
+
+[[policy.bands]]
+name = "C"
+max_risk = 0.30
+limit_share = 0.15
+days = 14
