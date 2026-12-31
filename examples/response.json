@@ -1,0 +1,15 @@
+{
+    "customer_id": "example",
+    "decision": "offer",
+    "score": 627,
+    "risk": 0.2419,
+    "band": "C",
+    "limit_ugx": 6000,
+    "days": 14,
+    "reasons": [
+        "Days with at least one transaction: 4 (-63 points)",
+        "Days since the last transaction: 2.188 (-43 points)",
+        "Providers used: 3 (-22 points)"
+    ],
+    "notice": "Risk is the estimated chance that the customer makes no payment on the platform in the outcome window. It is a proxy, not a probability of loan default."
+}
