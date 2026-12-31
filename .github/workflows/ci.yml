@@ -22,5 +22,5 @@ jobs:
       - run: uv run ruff format --check .
       - run: uv run mypy
       - run: uv run pytest --cov=batibank_scoring --cov-report=term-missing
-      - name: The data checks run on made-up transactions
-        run: uv run batibank sample && uv run batibank check --data demo/training.csv
+      - name: The whole pipeline runs on made-up transactions
+        run: make demo
