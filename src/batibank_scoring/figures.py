@@ -70,8 +70,8 @@ def calibration(table: pd.DataFrame, path: Path) -> None:
     limit = min(1.0, max(table["predicted"].max(), table["actual"].max()) * 1.12)
     axes.plot([0, limit], [0, limit], color=MUTED, linewidth=1, linestyle=(0, (4, 3)))
     axes.annotate(
-        "Perfect", (limit * 0.9, limit * 0.9), xytext=(8, -12), textcoords="offset points",
-        color=MUTED, ha="left",
+        "Perfect", (limit * 0.12, limit * 0.12), xytext=(-8, 8), textcoords="offset points",
+        color=MUTED, ha="right",
     )  # fmt: skip
     axes.plot(table["predicted"], table["actual"], color=BLUE, linewidth=2, marker="o")
     axes.set(xlim=(0, limit), ylim=(0, limit))

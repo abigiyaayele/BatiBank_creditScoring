@@ -36,6 +36,27 @@ def _range(above: float, up_to: float) -> str:
     return f"{_limit(above)} to {_limit(up_to)}"
 
 
+def _patterns(patterns: dict[str, Any]) -> list[str]:
+    return [
+        "### Credits and Fridays\n",
+        f"{patterns['credits_after_payment']:,} of the {patterns['credits']:,} credits come within "
+        "a minute of a payment by the same customer, often as an exact share of it. They look like "
+        "cashback or commission, not income. That is a reading of the pattern: the data does not "
+        "say what they are.\n",
+        markdown_table(
+            ["Credit, as a share of the payment", "Credits", "On a Friday"],
+            [
+                [f"{r['rate']:.0%}", f"{r['credits']:,}", f"{r['friday_share']:.1%}"]
+                for r in patterns["credit_rates"]
+            ],
+        ),
+        f"\nOn a typical Friday {patterns['median_paying_customers_friday']:,.0f} customers paid "
+        f"for something, against {patterns['median_paying_customers_other_days']:,.0f} on other "
+        f"days. The busiest customer alone made {patterns['busiest_customer_share']:.1%} of all "
+        "transactions.\n",
+    ]
+
+
 def render(results: dict[str, Any], scorecard: pd.DataFrame, deciles: pd.DataFrame) -> str:
     data, train, test = results["data"], results["snapshots"]["train"], results["snapshots"]["test"]
     sections = [
@@ -52,7 +73,7 @@ def render(results: dict[str, Any], scorecard: pd.DataFrame, deciles: pd.DataFra
                 ["Period", f"{data['first_transaction'][:10]} to {data['last_transaction'][:10]}"],
                 ["Duplicate rows removed", f"{data['duplicate_rows']:,}"],
                 ["Invalid rows removed", f"{data['invalid_rows']:,}"],
-                ["Transactions where money came in", f"{data['money_in_share']:.1%}"],
+                ["Credits (money to the customer)", f"{data['money_in_share']:.1%}"],
                 [
                     "Transactions where `Value` is not the size of `Amount`",
                     f"{data['amount_differs_from_value']:,}",
@@ -68,6 +89,7 @@ def render(results: dict[str, Any], scorecard: pd.DataFrame, deciles: pd.DataFra
             ],
         ),
         "\n![Customers active each day](figures/timeline.png)\n",
+        *_patterns(results["patterns"]),
         "## Model comparison\n",
         "Settings were chosen by cross-validation on the training date. The other columns are "
         "from the test date, one outcome window later.\n",
@@ -100,7 +122,18 @@ def render(results: dict[str, Any], scorecard: pd.DataFrame, deciles: pd.DataFra
         ),
         "\n![Risk by score](figures/risk_by_score.png)\n",
         "![Calibration](figures/calibration.png)\n",
-        "### Points\n",
+        "### What the lending policy would have done\n",
+        "The limits are business rules from `configs/scoring.toml`. They were written before the "
+        "real data was used and are not tuned to it.\n",
+        markdown_table(
+            ["Band", "Decision", "Customers", "Went silent", "Median limit (UGX)", "Total (UGX)"],
+            [
+                [p["band"], p["decision"], f"{p['customers']:,}", f"{p['actual_rate']:.1%}",
+                 f"{p['median_limit']:,.0f}", f"{p['total_limit']:,}"]
+                for p in results["policy"]
+            ],
+        ),
+        "\n### Points\n",
         "A customer's score is the sum of one row for each feature.\n",
         markdown_table(
             ["Feature", "Value", "Customers", "Went silent (train)", "Points"],
@@ -123,8 +156,10 @@ def render(results: dict[str, Any], scorecard: pd.DataFrame, deciles: pd.DataFra
         ),
         f"\nThe score itself shifted by {results['score_stability_index']:.3f} (PSI).\n",
         "## Is the label sound?\n",
-        "The last row shows the mistake this design avoids. A label made from the same days as "
-        "the features looks excellent, because the model only repeats what it was given.\n",
+        "The Friday row counts a customer as silent unless they pay on some other day, in case "
+        "a Friday offer alone brings customers back. The last row shows the mistake this design "
+        "avoids: a label made from the same days as the features looks excellent, because the "
+        "model only repeats what it was given.\n",
         markdown_table(
             ["Label", "High risk", "Scorecard AUC on the test date"],
             [[c["label"], f"{c['high_risk_rate']:.1%}", _number(c["auc"])]
