@@ -38,7 +38,9 @@ def timeline(
     transactions: pd.DataFrame, dates: tuple[pd.Timestamp, pd.Timestamp], path: Path
 ) -> None:
     days = transactions["TransactionStartTime"].dt.floor("D").dt.tz_localize(None)
-    customers = transactions.groupby(days)["CustomerId"].nunique()
+    customers = (
+        transactions.groupby(days)["CustomerId"].nunique().iloc[:-1]
+    )  # the last day is cut short
     axes = _axes("Customers active each day, and the two scoring dates", "", "Customers")
     axes.plot(customers.index, customers, color=BLUE, linewidth=2)
     top = customers.max() * 1.12
@@ -68,8 +70,8 @@ def calibration(table: pd.DataFrame, path: Path) -> None:
     limit = min(1.0, max(table["predicted"].max(), table["actual"].max()) * 1.12)
     axes.plot([0, limit], [0, limit], color=MUTED, linewidth=1, linestyle=(0, (4, 3)))
     axes.annotate(
-        "Perfect", (limit * 0.9, limit * 0.9), xytext=(-6, 6), textcoords="offset points",
-        color=MUTED, ha="right",
+        "Perfect", (limit * 0.9, limit * 0.9), xytext=(8, -12), textcoords="offset points",
+        color=MUTED, ha="left",
     )  # fmt: skip
     axes.plot(table["predicted"], table["actual"], color=BLUE, linewidth=2, marker="o")
     axes.set(xlim=(0, limit), ylim=(0, limit))

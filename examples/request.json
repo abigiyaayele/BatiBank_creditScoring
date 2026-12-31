@@ -1,0 +1,11 @@
+{
+  "customer_id": "example",
+  "as_of": "2019-01-14T00:00:00Z",
+  "transactions": [
+    {"transaction_id": "1", "time": "2018-12-18T09:12:00Z", "amount": 5000, "product_category": "airtime", "provider_id": "6"},
+    {"transaction_id": "2", "time": "2018-12-22T17:40:00Z", "amount": 20000, "product_category": "utility_bill", "provider_id": "1"},
+    {"transaction_id": "3", "time": "2018-12-22T17:41:00Z", "amount": -500, "product_category": "financial_services", "provider_id": "4"},
+    {"transaction_id": "4", "time": "2019-01-03T08:05:00Z", "amount": 5000, "product_category": "airtime", "provider_id": "6"},
+    {"transaction_id": "5", "time": "2019-01-11T19:30:00Z", "amount": 10000, "product_category": "airtime", "provider_id": "6"}
+  ]
+}
