@@ -6,10 +6,15 @@ import logging
 import sys
 from pathlib import Path
 
+import pandas as pd
+
 from batibank_scoring.config import load_settings
 from batibank_scoring.data import DataError, load_transactions
+from batibank_scoring.features import build_features
 from batibank_scoring.labels import make_snapshot, scoring_dates
 from batibank_scoring.pipeline import run
+from batibank_scoring.policy import decide
+from batibank_scoring.scorecard import Scorecard
 from batibank_scoring.synthetic import make_transactions
 
 logger = logging.getLogger("batibank_scoring")
@@ -35,6 +40,21 @@ def train(args: argparse.Namespace) -> None:
     run(args.data, load_settings(args.config), args.artifacts, args.reports)
 
 
+def score(args: argparse.Namespace) -> None:
+    """Score every active customer on a date and write one row for each."""
+    transactions, _ = load_transactions(args.data)
+    card, details = Scorecard.load(args.model)
+    last_day = transactions["TransactionStartTime"].max().floor("D")
+    as_of = pd.Timestamp(args.as_of, tz="UTC") if args.as_of else last_day
+    features = build_features(transactions, as_of, details["observation_days"])
+    if features.empty:
+        raise DataError(f"No customer was active in the days before {as_of.date()}")
+    decisions = decide(card, features, load_settings(args.config).policy)
+    args.output.parent.mkdir(parents=True, exist_ok=True)
+    decisions.assign(reasons=decisions["reasons"].map("; ".join)).to_csv(args.output)
+    logger.info("Scored %s customers as of %s: %s", len(decisions), as_of.date(), args.output)
+
+
 def sample(args: argparse.Namespace) -> None:
     """Write made-up transactions in the same format."""
     args.data.parent.mkdir(parents=True, exist_ok=True)
@@ -57,6 +77,14 @@ def build_parser() -> argparse.ArgumentParser:
     command.add_argument("--artifacts", type=Path, default=Path("models"))
     command.add_argument("--reports", type=Path, default=Path("reports"))
     command.set_defaults(run=train)
+
+    command = commands.add_parser("score", help=score.__doc__)
+    command.add_argument("--data", type=Path, default=DEFAULT_DATA)
+    command.add_argument("--config", type=Path, default=DEFAULT_CONFIG)
+    command.add_argument("--model", type=Path, default=Path("models/scorecard.json"))
+    command.add_argument("--as-of", help="Scoring date, YYYY-MM-DD; the last day by default")
+    command.add_argument("--output", type=Path, default=Path("demo/scores.csv"))
+    command.set_defaults(run=score)
 
     command = commands.add_parser("sample", help=sample.__doc__)
     command.add_argument("--data", type=Path, default=Path("demo/training.csv"))
