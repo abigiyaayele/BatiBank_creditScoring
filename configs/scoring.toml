@@ -11,3 +11,19 @@ outcome_days = 30
 definition = "silent"
 # RFMS totals run from 4 (worst) to 16 (best).
 low_rfms_max_score = 6
+
+[scorecard]
+max_bins = 6
+min_bin_share = 0.05
+min_information_value = 0.02
+max_correlation = 0.75
+# A customer with 2 good outcomes for each bad one scores 600; every 40 points doubles that.
+base_score = 600
+base_odds = 2.0
+points_to_double_odds = 40
+
+[validation]
+folds = 5
+search_iterations = 20
+bootstrap_samples = 1000
+seed = 42
