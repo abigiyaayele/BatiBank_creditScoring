@@ -1,4 +1,4 @@
-.PHONY: setup check sample test lint format clean
+.PHONY: setup check pipeline demo test lint format clean
 
 setup:  ## Install the locked dependencies
 	uv sync
@@ -6,8 +6,12 @@ setup:  ## Install the locked dependencies
 check:  ## Check data/raw/training.csv
 	uv run batibank check
 
-sample:  ## Write made-up transactions to demo/training.csv
+pipeline:  ## Check, train, test and write models/ and reports/
+	uv run batibank train
+
+demo:  ## The same workflow on made-up transactions, written to demo/
 	uv run batibank sample
+	uv run batibank train --data demo/training.csv --artifacts demo/models --reports demo/reports
 
 test:
 	uv run pytest --cov=batibank_scoring --cov-report=term-missing
@@ -21,5 +25,5 @@ format:
 	uv run ruff check --fix .
 	uv run ruff format .
 
-clean:  ## Delete everything the commands above can rebuild
-	rm -rf artifacts demo
+clean:  ## Delete the demo output
+	rm -rf demo

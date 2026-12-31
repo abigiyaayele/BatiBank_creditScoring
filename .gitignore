@@ -1,8 +1,7 @@
 # The Xente data may not be redistributed (Zindi competition rules).
 data/
 
-# Rebuilt by `make pipeline`
-artifacts/
+# Rebuilt by `make demo`
 demo/
 
 __pycache__/

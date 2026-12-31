@@ -9,6 +9,7 @@ from pathlib import Path
 from batibank_scoring.config import load_settings
 from batibank_scoring.data import DataError, load_transactions
 from batibank_scoring.labels import make_snapshot, scoring_dates
+from batibank_scoring.pipeline import run
 from batibank_scoring.synthetic import make_transactions
 
 logger = logging.getLogger("batibank_scoring")
@@ -29,6 +30,11 @@ def check(args: argparse.Namespace) -> None:
         )
 
 
+def train(args: argparse.Namespace) -> None:
+    """Train, test on the later date, and write the scorecard and the reports."""
+    run(args.data, load_settings(args.config), args.artifacts, args.reports)
+
+
 def sample(args: argparse.Namespace) -> None:
     """Write made-up transactions in the same format."""
     args.data.parent.mkdir(parents=True, exist_ok=True)
@@ -44,6 +50,13 @@ def build_parser() -> argparse.ArgumentParser:
     command.add_argument("--data", type=Path, default=DEFAULT_DATA)
     command.add_argument("--config", type=Path, default=DEFAULT_CONFIG)
     command.set_defaults(run=check)
+
+    command = commands.add_parser("train", help=train.__doc__)
+    command.add_argument("--data", type=Path, default=DEFAULT_DATA)
+    command.add_argument("--config", type=Path, default=DEFAULT_CONFIG)
+    command.add_argument("--artifacts", type=Path, default=Path("models"))
+    command.add_argument("--reports", type=Path, default=Path("reports"))
+    command.set_defaults(run=train)
 
     command = commands.add_parser("sample", help=sample.__doc__)
     command.add_argument("--data", type=Path, default=Path("demo/training.csv"))
