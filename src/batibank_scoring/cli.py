@@ -1,0 +1,66 @@
+"""Command line entry point: ``batibank <command>``."""
+
+import argparse
+import json
+import logging
+import sys
+from pathlib import Path
+
+from batibank_scoring.config import load_settings
+from batibank_scoring.data import DataError, load_transactions
+from batibank_scoring.labels import make_snapshot, scoring_dates
+from batibank_scoring.synthetic import make_transactions
+
+logger = logging.getLogger("batibank_scoring")
+DEFAULT_DATA = Path("data/raw/training.csv")
+DEFAULT_CONFIG = Path("configs/scoring.toml")
+
+
+def check(args: argparse.Namespace) -> None:
+    """Check the data and print what the two scoring dates would contain."""
+    transactions, quality = load_transactions(args.data)
+    print(json.dumps(quality.to_dict(), indent=2))
+    settings = load_settings(args.config)
+    for name, date in zip(("training", "test"), scoring_dates(transactions, settings), strict=True):
+        snapshot = make_snapshot(transactions, date, settings)
+        print(
+            f"{name}: {date.date()}, {len(snapshot.label):,} customers, "
+            f"{snapshot.label.mean():.1%} labelled high risk"
+        )
+
+
+def sample(args: argparse.Namespace) -> None:
+    """Write made-up transactions in the same format."""
+    args.data.parent.mkdir(parents=True, exist_ok=True)
+    make_transactions().to_csv(args.data, index=False)
+    logger.info("Wrote made-up transactions to %s", args.data)
+
+
+def build_parser() -> argparse.ArgumentParser:
+    parser = argparse.ArgumentParser(prog="batibank", description=__doc__)
+    commands = parser.add_subparsers(required=True)
+
+    command = commands.add_parser("check", help=check.__doc__)
+    command.add_argument("--data", type=Path, default=DEFAULT_DATA)
+    command.add_argument("--config", type=Path, default=DEFAULT_CONFIG)
+    command.set_defaults(run=check)
+
+    command = commands.add_parser("sample", help=sample.__doc__)
+    command.add_argument("--data", type=Path, default=Path("demo/training.csv"))
+    command.set_defaults(run=sample)
+    return parser
+
+
+def main(argv: list[str] | None = None) -> int:
+    logging.basicConfig(level=logging.INFO, format="%(message)s")
+    args = build_parser().parse_args(argv)
+    try:
+        args.run(args)
+    except (DataError, FileNotFoundError) as error:
+        logger.error("%s", error)
+        return 1
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
