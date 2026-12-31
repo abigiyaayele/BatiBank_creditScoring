@@ -1,0 +1,421 @@
+{
+  "data": {
+    "rows_read": 95662,
+    "duplicate_rows": 0,
+    "invalid_rows": 0,
+    "rows": 95662,
+    "customers": 3742,
+    "fraud_rows": 193,
+    "amount_mean": 6717.846,
+    "money_in_share": 0.3992,
+    "amount_differs_from_value": 2565,
+    "first_transaction": "2018-11-15T02:18:49+00:00",
+    "last_transaction": "2019-02-13T10:01:28+00:00",
+    "matches_original_file": true
+  },
+  "patterns": {
+    "credits": 38189,
+    "credits_after_payment": 23496,
+    "credit_rates": [
+      {
+        "rate": 0.5,
+        "credits": 2438,
+        "friday_share": 0.9684167350287121
+      },
+      {
+        "rate": 0.05,
+        "credits": 12797,
+        "friday_share": 0.16863327342345863
+      },
+      {
+        "rate": 0.02,
+        "credits": 6106,
+        "friday_share": 0.18637405830330822
+      }
+    ],
+    "median_paying_customers_friday": 433.0,
+    "median_paying_customers_other_days": 200.5,
+    "busiest_customer_share": 0.04276515230708118
+  },
+  "snapshots": {
+    "train": {
+      "as_of": "2018-12-15",
+      "customers": 1485,
+      "high_risk_rate": 0.5454545454545454
+    },
+    "test": {
+      "as_of": "2019-01-14",
+      "customers": 1916,
+      "high_risk_rate": 0.5219206680584552
+    }
+  },
+  "models": {
+    "Average rate": {
+      "cv_auc": 0.5,
+      "cv_auc_spread": 0.0,
+      "auc": 0.5,
+      "gini": 0.0,
+      "ks": 0.0,
+      "average_precision": 0.5219206681,
+      "brier": 0.2500733277,
+      "predicted_rate": 0.5454545455,
+      "actual_rate": 0.5219206681,
+      "calibration_slope": null,
+      "calibration_intercept": null,
+      "settings": {},
+      "auc_low": 0.5,
+      "auc_high": 0.5,
+      "difference_low": -0.3591845996,
+      "difference_high": -0.323496283
+    },
+    "Recency only": {
+      "cv_auc": 0.7891906722,
+      "cv_auc_spread": 0.0259245727,
+      "auc": 0.7736741266,
+      "gini": 0.5473482533,
+      "ks": 0.4251965066,
+      "average_precision": 0.7672846857,
+      "brier": 0.1982347292,
+      "predicted_rate": 0.5607839776,
+      "actual_rate": 0.5219206681,
+      "calibration_slope": 0.9411394953,
+      "calibration_intercept": -0.1900766601,
+      "settings": {},
+      "auc_low": 0.7539496308,
+      "auc_high": 0.7952077587,
+      "difference_low": -0.0829416997,
+      "difference_high": -0.050968054
+    },
+    "Scorecard": {
+      "cv_auc": 0.853214449,
+      "cv_auc_spread": 0.0144334288,
+      "auc": 0.8410502183,
+      "gini": 0.6821004367,
+      "ks": 0.5381484716,
+      "average_precision": 0.8279475417,
+      "brier": 0.1617313329,
+      "predicted_rate": 0.5557140483,
+      "actual_rate": 0.5219206681,
+      "calibration_slope": 1.0052035728,
+      "calibration_intercept": -0.2100721065,
+      "settings": {
+        "alpha": 10
+      },
+      "auc_low": 0.823496283,
+      "auc_high": 0.8591845996,
+      "difference_low": 0.0,
+      "difference_high": 0.0
+    },
+    "Random forest": {
+      "cv_auc": 0.8656881573,
+      "cv_auc_spread": 0.0093102504,
+      "auc": 0.8450982533,
+      "gini": 0.6901965066,
+      "ks": 0.5597336245,
+      "average_precision": 0.837240051,
+      "brier": 0.1600178256,
+      "predicted_rate": 0.5508411555,
+      "actual_rate": 0.5219206681,
+      "calibration_slope": 1.0722873601,
+      "calibration_intercept": -0.1917646442,
+      "settings": {
+        "min_samples_leaf": 5,
+        "max_features": 0.2
+      },
+      "auc_low": 0.8279668427,
+      "auc_high": 0.8639598353,
+      "difference_low": -0.0027748316,
+      "difference_high": 0.0111173326
+    },
+    "LightGBM": {
+      "cv_auc": 0.8627389118,
+      "cv_auc_spread": 0.0120479468,
+      "auc": 0.8476391921,
+      "gini": 0.6952783843,
+      "ks": 0.5676157205,
+      "average_precision": 0.8376482583,
+      "brier": 0.1577200809,
+      "predicted_rate": 0.5560296132,
+      "actual_rate": 0.5219206681,
+      "calibration_slope": 1.112348633,
+      "calibration_intercept": -0.2415149337,
+      "settings": {
+        "subsample": 0.7,
+        "reg_lambda": 10,
+        "num_leaves": 15,
+        "n_estimators": 100,
+        "min_child_samples": 20,
+        "learning_rate": 0.05,
+        "colsample_bytree": 0.8
+      },
+      "auc_low": 0.8309476022,
+      "auc_high": 0.8656111868,
+      "difference_low": 0.000855919,
+      "difference_high": 0.01231833
+    }
+  },
+  "features": {
+    "recency_days": {
+      "information_value": 1.2212421898308945,
+      "used": true,
+      "dropped_because": null,
+      "stability_index": 0.1775041896299724
+    },
+    "payments": {
+      "information_value": 1.2941766860947699,
+      "used": false,
+      "dropped_because": "too similar to active_days",
+      "stability_index": 0.05322554359523011
+    },
+    "active_days": {
+      "information_value": 1.3023058928218703,
+      "used": true,
+      "dropped_because": null,
+      "stability_index": 0.007637371536657501
+    },
+    "active_weeks": {
+      "information_value": 1.1299655460152054,
+      "used": false,
+      "dropped_because": "too similar to active_days",
+      "stability_index": 0.004548999975005838
+    },
+    "last_week_share": {
+      "information_value": 0.7300059343453629,
+      "used": false,
+      "dropped_because": "too similar to recency_days",
+      "stability_index": 0.008204435557312106
+    },
+    "longest_gap_days": {
+      "information_value": 0.557900198723285,
+      "used": false,
+      "dropped_because": "too similar to recency_days",
+      "stability_index": 0.07307712576423975
+    },
+    "spend_total": {
+      "information_value": 0.8391103397022501,
+      "used": true,
+      "dropped_because": null,
+      "stability_index": 0.05148121658057274
+    },
+    "spend_median": {
+      "information_value": 0.22656840409728654,
+      "used": true,
+      "dropped_because": null,
+      "stability_index": 0.0336585121728637
+    },
+    "spend_max": {
+      "information_value": 0.5641201537737371,
+      "used": false,
+      "dropped_because": "too similar to spend_total",
+      "stability_index": 0.0514456064406185
+    },
+    "money_in_count": {
+      "information_value": 1.2777357532563567,
+      "used": false,
+      "dropped_because": "too similar to active_days",
+      "stability_index": 0.07903361144508492
+    },
+    "money_in_ratio": {
+      "information_value": 0.7469370065467523,
+      "used": false,
+      "dropped_because": "too similar to providers",
+      "stability_index": 0.05111647086446642
+    },
+    "categories": {
+      "information_value": 1.0691220977244515,
+      "used": false,
+      "dropped_because": "too similar to providers",
+      "stability_index": 0.02094998708690457
+    },
+    "providers": {
+      "information_value": 1.2139692843869496,
+      "used": true,
+      "dropped_because": null,
+      "stability_index": 0.04231288724285119
+    },
+    "financial_share": {
+      "information_value": 0.5336184096686913,
+      "used": true,
+      "dropped_because": null,
+      "stability_index": 0.06513114254306787
+    },
+    "airtime_share": {
+      "information_value": 0.31426563155520354,
+      "used": true,
+      "dropped_because": null,
+      "stability_index": 0.03960101686550473
+    }
+  },
+  "score_stability_index": 0.05804581577344287,
+  "groups": {
+    "Seen on the training date": [
+      {
+        "group": "No",
+        "customers": 1216,
+        "actual_rate": 0.6398026316,
+        "predicted_rate": 0.6229039403,
+        "auc": 0.8195143853
+      },
+      {
+        "group": "Yes",
+        "customers": 700,
+        "actual_rate": 0.3171428571,
+        "predicted_rate": 0.4389956075,
+        "auc": 0.8390864714
+      }
+    ],
+    "Transactions observed": [
+      {
+        "group": "1 to 2",
+        "customers": 449,
+        "actual_rate": 0.8351893096,
+        "predicted_rate": 0.8716679312,
+        "auc": 0.6912972973
+      },
+      {
+        "group": "3 to 10",
+        "customers": 853,
+        "actual_rate": 0.5885111372,
+        "predicted_rate": 0.6046912104,
+        "auc": 0.7388934291
+      },
+      {
+        "group": "More than 10",
+        "customers": 614,
+        "actual_rate": 0.2003257329,
+        "predicted_rate": 0.256624777,
+        "auc": 0.7767290911
+      }
+    ],
+    "Uses financial services": [
+      {
+        "group": "No",
+        "customers": 232,
+        "actual_rate": 0.8362068966,
+        "predicted_rate": 0.9087502444,
+        "auc": 0.6581660336
+      },
+      {
+        "group": "Yes",
+        "customers": 1684,
+        "actual_rate": 0.4786223278,
+        "predicted_rate": 0.5070772327,
+        "auc": 0.8369955968
+      }
+    ]
+  },
+  "policy": [
+    {
+      "band": "A",
+      "decision": "offer",
+      "customers": 49,
+      "actual_rate": 0.0,
+      "median_limit": 77000.0,
+      "total_limit": 6538000
+    },
+    {
+      "band": "B",
+      "decision": "offer",
+      "customers": 182,
+      "actual_rate": 0.0824175824,
+      "median_limit": 26000.0,
+      "total_limit": 10643500
+    },
+    {
+      "band": "C",
+      "decision": "offer",
+      "customers": 272,
+      "actual_rate": 0.1544117647,
+      "median_limit": 8250.0,
+      "total_limit": 4361000
+    },
+    {
+      "band": "C",
+      "decision": "review",
+      "customers": 13,
+      "actual_rate": 0.0,
+      "median_limit": 0.0,
+      "total_limit": 0
+    },
+    {
+      "band": "D",
+      "decision": "review",
+      "customers": 1400,
+      "actual_rate": 0.6735714286,
+      "median_limit": 0.0,
+      "total_limit": 0
+    }
+  ],
+  "label_checks": [
+    {
+      "label": "Silent in the next window",
+      "high_risk_rate": 0.5219206680584552,
+      "auc": 0.8409224890829695,
+      "gini": 0.681844978165939,
+      "ks": 0.5397903930131004,
+      "average_precision": 0.8281651714597007,
+      "brier": 0.1616821701031354,
+      "predicted_rate": 0.5559353052525714,
+      "actual_rate": 0.5219206680584552,
+      "calibration_slope": 0.9792688204398132,
+      "calibration_intercept": -0.2067895981672934
+    },
+    {
+      "label": "Silent except on Fridays",
+      "high_risk_rate": 0.6007306889352818,
+      "auc": 0.8285628297076144,
+      "gini": 0.6571256594152288,
+      "ks": 0.5045581279137776,
+      "average_precision": 0.8561495035661533,
+      "brier": 0.16118733827162765,
+      "predicted_rate": 0.6170740344141542,
+      "actual_rate": 0.6007306889352818,
+      "calibration_slope": 0.9465289054547742,
+      "calibration_intercept": -0.08059542802695543
+    },
+    {
+      "label": "Low RFMS in the next window",
+      "high_risk_rate": 0.592901878914405,
+      "auc": 0.8310925650054171,
+      "gini": 0.6621851300108341,
+      "ks": 0.5366874322860239,
+      "average_precision": 0.8607927902718302,
+      "brier": 0.1636582437297876,
+      "predicted_rate": 0.6341709407379386,
+      "actual_rate": 0.592901878914405,
+      "calibration_slope": 0.9847642711227915,
+      "calibration_intercept": -0.24987892186780644
+    },
+    {
+      "label": "Low RFMS in the same window (wrong)",
+      "high_risk_rate": 0.2781837160751566,
+      "auc": 0.972873501469872,
+      "gini": 0.9457470029397439,
+      "ks": 0.809144543973389,
+      "average_precision": 0.9412941549001661,
+      "brier": 0.061727393026458084,
+      "predicted_rate": 0.2527204531827264,
+      "actual_rate": 0.2781837160751566,
+      "calibration_slope": 0.6571218824261724,
+      "calibration_intercept": 0.3831890743909795
+    }
+  ],
+  "errors": {
+    "best_fifth_customers": 407,
+    "went_silent": 34,
+    "median_went_silent": {
+      "recency_days": 2.1725405092592593,
+      "payments": 16.0,
+      "active_weeks": 4.0,
+      "spend_total": 66270.0,
+      "last_week_share": 0.1834733893557423
+    },
+    "median_kept_paying": {
+      "recency_days": 1.4490972222222223,
+      "payments": 18.0,
+      "active_weeks": 4.0,
+      "spend_total": 76000.0,
+      "last_week_share": 0.2631578947368421
+    }
+  }
+}

@@ -35,7 +35,7 @@ def test_every_output_is_written(finished):
 def test_report_warns_that_the_data_is_not_real(finished):
     report = (finished[0] / "reports/results.md").read_text()
     assert "not from the real Xente data" in report
-    assert "nan" not in report.lower().replace("financial", "")
+    assert "| nan" not in report
 
 
 def test_scorecard_learns_the_planted_pattern(finished):

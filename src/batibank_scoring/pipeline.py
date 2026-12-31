@@ -2,7 +2,6 @@
 
 import json
 import logging
-from dataclasses import replace
 from pathlib import Path
 from typing import Any
 
@@ -13,9 +12,11 @@ from batibank_scoring import figures, report
 from batibank_scoring.config import LabelSettings, Settings
 from batibank_scoring.data import load_transactions
 from batibank_scoring.evaluation import bootstrap_auc, by_group, evaluate, population_stability
+from batibank_scoring.exploration import explore, is_friday
 from batibank_scoring.features import DAY
 from batibank_scoring.labels import Snapshot, make_snapshot, proxy_label, scoring_dates
 from batibank_scoring.models import SCORECARD, candidates, tune
+from batibank_scoring.policy import decide
 from batibank_scoring.scorecard import Scorecard
 
 logger = logging.getLogger(__name__)
@@ -57,6 +58,7 @@ def run(data: Path, settings: Settings, artifacts: Path, reports: Path) -> dict[
     scores = card.credit_score(test.features)
     results: dict[str, Any] = {
         "data": quality.to_dict(),
+        "patterns": explore(transactions),
         "snapshots": {
             name: {
                 "as_of": str(snapshot.as_of.date()),
@@ -77,6 +79,7 @@ def run(data: Path, settings: Settings, artifacts: Path, reports: Path) -> dict[
         },
         "score_stability_index": population_stability(card.credit_score(train.features), scores),
         "groups": _groups(train, test, risk),
+        "policy": _policy(card, test, settings),
         "label_checks": _label_checks(transactions, train, test, settings),
         "errors": _errors(test, scores),
     }
@@ -119,6 +122,17 @@ def _groups(train: Snapshot, test: Snapshot, risk: np.ndarray) -> dict[str, list
     }
 
 
+def _policy(card: Scorecard, test: Snapshot, settings: Settings) -> list[dict[str, Any]]:
+    decisions = decide(card, test.features, settings.policy).join(test.label)
+    table = decisions.groupby(["band", "decision"]).agg(
+        customers=("score", "size"),
+        actual_rate=("high_risk", "mean"),
+        median_limit=("limit_ugx", "median"),
+        total_limit=("limit_ugx", "sum"),
+    )
+    return json.loads(table.reset_index().to_json(orient="records"))
+
+
 def _label_checks(
     transactions: pd.DataFrame, train: Snapshot, test: Snapshot, settings: Settings
 ) -> list[dict[str, Any]]:
@@ -130,15 +144,20 @@ def _label_checks(
         start = snapshot.as_of - days * DAY
         return proxy_label(transactions, snapshot.features.index, start, days, low_rfms)
 
-    def next_days(label: LabelSettings) -> tuple[pd.Series, pd.Series]:
-        changed = replace(settings, label=label)
+    def next_days(
+        label: LabelSettings, source: pd.DataFrame = transactions
+    ) -> tuple[pd.Series, pd.Series]:
+        outcome = settings.windows.outcome_days
         return (
-            make_snapshot(transactions, train.as_of, changed).label,
-            make_snapshot(transactions, test.as_of, changed).label,
+            proxy_label(source, train.features.index, train.as_of, outcome, label),
+            proxy_label(source, test.features.index, test.as_of, outcome, label),
         )
 
+    silent = LabelSettings("silent")
+
     versions = {
-        "Silent in the next window": next_days(LabelSettings("silent")),
+        "Silent in the next window": next_days(silent),
+        "Silent except on Fridays": next_days(silent, transactions[~is_friday(transactions)]),
         "Low RFMS in the next window": next_days(low_rfms),
         "Low RFMS in the same window (wrong)": (same_days(train), same_days(test)),
     }

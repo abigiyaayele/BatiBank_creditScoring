@@ -9,7 +9,7 @@ import pandas as pd
 
 # In the Xente data a positive Amount leaves the customer's account (a payment) and a
 # negative Amount enters it. Adding them up, as the first version did, makes an active
-# customer with money coming in look like a poor one.
+# customer who receives credits look like a poor one.
 FEATURES = {
     "recency_days": "Days since the last transaction",
     "payments": "Number of payments",
@@ -20,8 +20,8 @@ FEATURES = {
     "spend_total": "Total paid (UGX)",
     "spend_median": "Typical payment (UGX)",
     "spend_max": "Largest payment (UGX)",
-    "money_in_count": "Number of times money came in",
-    "money_in_ratio": "Money in, as a share of all money moved",
+    "money_in_count": "Credits received",
+    "money_in_ratio": "Credits, as a share of all money moved",
     "categories": "Product categories used",
     "providers": "Providers used",
     "financial_share": "Share of transactions in financial services",
