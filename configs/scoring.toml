@@ -1,0 +1,13 @@
+# Every choice a reviewer may want to question is here, not in the code.
+
+[windows]
+# Features use the days before the scoring date; the label uses the days after it.
+observation_days = 30
+outcome_days = 30
+
+[label]
+# "silent":   no payment by the customer in the outcome window
+# "low_rfms": low recency, frequency, monetary and stability score in the outcome window
+definition = "silent"
+# RFMS totals run from 4 (worst) to 16 (best).
+low_rfms_max_score = 6
